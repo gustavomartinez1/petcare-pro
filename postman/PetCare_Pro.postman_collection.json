@@ -1,0 +1,261 @@
+{
+    "info": {
+        "_postman_id": "8f6d2c1e-5b7a-4c3e-9a41-3d2b1c0a9e87",
+        "name": "PetCare Pro - API REST",
+        "description": "Colección para probar los endpoints de la API REST de PetCare Pro (Laravel 13 + MySQL).\n\n1. Inicia el servidor: php artisan serve\n2. Verifica la variable baseUrl (http://127.0.0.1:8000).\n3. Ejecuta las peticiones en orden (o usa Run collection). La petición 'Registrar mascota' guarda el id creado en la variable mascotaId para las siguientes.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        { "key": "baseUrl", "value": "http://127.0.0.1:8000", "type": "string" },
+        { "key": "mascotaId", "value": "1", "type": "string" }
+    ],
+    "item": [
+        {
+            "name": "1. Consultar todas las mascotas",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                            "pm.test('La respuesta tiene un arreglo data', () => {",
+                            "    pm.expect(pm.response.json().data).to.be.an('array');",
+                            "});"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": {
+                    "raw": "{{baseUrl}}/api/mascotas",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "mascotas"]
+                }
+            }
+        },
+        {
+            "name": "2. Registrar mascota",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Código 201', () => pm.response.to.have.status(201));",
+                            "const json = pm.response.json();",
+                            "pm.test('Mensaje de éxito', () => pm.expect(json.message).to.eql('Mascota registrada correctamente'));",
+                            "pm.test('activo es true por defecto', () => pm.expect(json.data.activo).to.eql(true));",
+                            "pm.collectionVariables.set('mascotaId', json.data.id);"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    { "key": "Accept", "value": "application/json" },
+                    { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"nombre\": \"Rocky\",\n    \"tipo\": \"Perro\",\n    \"raza\": \"Pastor alemán\",\n    \"edad\": 2,\n    \"propietario\": \"María García\"\n}",
+                    "options": { "raw": { "language": "json" } }
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/mascotas",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "mascotas"]
+                }
+            }
+        },
+        {
+            "name": "3. Consultar una mascota por ID",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                            "pm.test('Devuelve la mascota solicitada', () => {",
+                            "    pm.expect(String(pm.response.json().data.id)).to.eql(String(pm.collectionVariables.get('mascotaId')));",
+                            "});"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": {
+                    "raw": "{{baseUrl}}/api/mascotas/{{mascotaId}}",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "mascotas", "{{mascotaId}}"]
+                }
+            }
+        },
+        {
+            "name": "4. Actualizar mascota (PUT)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                            "pm.test('Datos actualizados', () => {",
+                            "    const data = pm.response.json().data;",
+                            "    pm.expect(data.nombre).to.eql('Rocky Jr.');",
+                            "    pm.expect(data.edad).to.eql(3);",
+                            "});"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "PUT",
+                "header": [
+                    { "key": "Accept", "value": "application/json" },
+                    { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"nombre\": \"Rocky Jr.\",\n    \"tipo\": \"Perro\",\n    \"raza\": \"Pastor alemán\",\n    \"edad\": 3,\n    \"propietario\": \"María García\",\n    \"activo\": true\n}",
+                    "options": { "raw": { "language": "json" } }
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/mascotas/{{mascotaId}}",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "mascotas", "{{mascotaId}}"]
+                }
+            }
+        },
+        {
+            "name": "5. Actualizar parcialmente (PATCH)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                            "pm.test('Solo cambia el estado', () => {",
+                            "    const data = pm.response.json().data;",
+                            "    pm.expect(data.activo).to.eql(false);",
+                            "    pm.expect(data.nombre).to.eql('Rocky Jr.');",
+                            "});"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "PATCH",
+                "header": [
+                    { "key": "Accept", "value": "application/json" },
+                    { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"activo\": false\n}",
+                    "options": { "raw": { "language": "json" } }
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/mascotas/{{mascotaId}}",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "mascotas", "{{mascotaId}}"]
+                }
+            }
+        },
+        {
+            "name": "6. Registrar información inválida (422)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Código 422', () => pm.response.to.have.status(422));",
+                            "pm.test('Incluye errores por campo', () => {",
+                            "    const errores = pm.response.json().errors;",
+                            "    pm.expect(errores).to.have.property('nombre');",
+                            "    pm.expect(errores).to.have.property('tipo');",
+                            "    pm.expect(errores).to.have.property('edad');",
+                            "});"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    { "key": "Accept", "value": "application/json" },
+                    { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"nombre\": \"\",\n    \"tipo\": \"Dinosaurio\",\n    \"edad\": 80,\n    \"propietario\": \"Juan\"\n}",
+                    "options": { "raw": { "language": "json" } }
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/mascotas",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "mascotas"]
+                }
+            }
+        },
+        {
+            "name": "7. Eliminar mascota (204)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Código 204', () => pm.response.to.have.status(204));",
+                            "pm.test('Sin cuerpo de respuesta', () => pm.expect(pm.response.text()).to.eql(''));"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": {
+                    "raw": "{{baseUrl}}/api/mascotas/{{mascotaId}}",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "mascotas", "{{mascotaId}}"]
+                }
+            }
+        },
+        {
+            "name": "8. Consultar mascota inexistente (404)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Código 404', () => pm.response.to.have.status(404));",
+                            "pm.test('Mensaje sin detalles internos', () => {",
+                            "    pm.expect(pm.response.json().message).to.eql('Mascota no encontrada.');",
+                            "});"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": {
+                    "raw": "{{baseUrl}}/api/mascotas/{{mascotaId}}",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "mascotas", "{{mascotaId}}"]
+                },
+                "description": "Se ejecuta después de eliminar, por lo que el ID ya no existe."
+            }
+        }
+    ]
+}

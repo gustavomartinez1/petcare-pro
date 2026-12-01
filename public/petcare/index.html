@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="PetCare Pro - Administración de mascotas de la clínica veterinaria">
+    <title>PetCare Pro | Clínica Veterinaria</title>
+
+    <!-- Bootstrap 5.3 y Bootstrap Icons desde CDN -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          crossorigin="anonymous">
+
+    <!-- Estilos propios (paleta verde de la clínica) -->
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<!-- ============================ NAVBAR ============================ -->
+<nav class="navbar navbar-expand-md navbar-dark navbar-petcare sticky-top shadow-sm">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" href="#">
+            <span class="brand-icono"><i class="bi bi-heart-pulse-fill"></i></span>
+            PetCare Pro
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                aria-expanded="false" aria-label="Mostrar menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuPrincipal">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link active" aria-current="page" href="#dashboard"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="#seccionMascotas"><i class="bi bi-list-ul me-1"></i>Mascotas</a></li>
+            </ul>
+            <button type="button" class="btn btn-light btn-sm fw-semibold text-success" id="btnNuevaNavbar">
+                <i class="bi bi-plus-circle me-1"></i>Nueva mascota
+            </button>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+
+    <!-- ============================ ENCABEZADO ============================ -->
+    <header class="encabezado rounded-4 p-4 p-md-5 mb-4 text-white">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8">
+                <h1 class="h2 fw-bold mb-2">Administración de mascotas</h1>
+                <p class="mb-0 opacity-75">
+                    Registra, consulta, edita y elimina a los pacientes de la clínica veterinaria.
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <button type="button" class="btn btn-light btn-lg fw-semibold text-success" id="btnNuevaMascota">
+                    <i class="bi bi-plus-lg me-1"></i>Registrar mascota
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Alerta general (por ejemplo, si no se puede conectar con la API) -->
+    <div id="alertaGeneral" class="alert alert-danger d-none align-items-center justify-content-between gap-3" role="alert">
+        <span><i class="bi bi-exclamation-triangle-fill me-2"></i><span id="alertaGeneralTexto"></span></span>
+        <button type="button" class="btn btn-sm btn-outline-danger" id="btnReintentar">
+            <i class="bi bi-arrow-clockwise me-1"></i>Reintentar
+        </button>
+    </div>
+
+    <!-- ============================ DASHBOARD ============================ -->
+    <section id="dashboard" class="mb-4" aria-label="Indicadores">
+        <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-xl-5">
+            <div class="col">
+                <div class="card tarjeta-indicador h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="indicador-icono bg-verde"><i class="bi bi-clipboard2-pulse"></i></span>
+                        <div>
+                            <p class="indicador-titulo mb-0">Total de mascotas</p>
+                            <p class="indicador-valor mb-0" id="totalMascotas">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card tarjeta-indicador h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="indicador-icono bg-perro" aria-hidden="true">🐶</span>
+                        <div>
+                            <p class="indicador-titulo mb-0">Perros</p>
+                            <p class="indicador-valor mb-0" id="totalPerros">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card tarjeta-indicador h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="indicador-icono bg-gato" aria-hidden="true">🐱</span>
+                        <div>
+                            <p class="indicador-titulo mb-0">Gatos</p>
+                            <p class="indicador-valor mb-0" id="totalGatos">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card tarjeta-indicador h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="indicador-icono bg-otro" aria-hidden="true">🐾</span>
+                        <div>
+                            <p class="indicador-titulo mb-0">Otros tipos</p>
+                            <p class="indicador-valor mb-0" id="totalOtros">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card tarjeta-indicador h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="indicador-icono bg-activa"><i class="bi bi-check2-circle"></i></span>
+                        <div>
+                            <p class="indicador-titulo mb-0">Activas</p>
+                            <p class="indicador-valor mb-0" id="totalActivas">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================ FILTROS ============================ -->
+    <section id="seccionMascotas" aria-label="Listado de mascotas">
+        <div class="card filtros mb-3">
+            <div class="card-body">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-lg-4">
+                        <label for="busqueda" class="form-label small fw-semibold">Buscar</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="search" class="form-control" id="busqueda"
+                                   placeholder="Nombre o propietario..." autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <label for="filtroTipo" class="form-label small fw-semibold">Tipo</label>
+                        <select class="form-select" id="filtroTipo">
+                            <option value="">Todos</option>
+                            <option value="Perro">Perro</option>
+                            <option value="Gato">Gato</option>
+                            <option value="Ave">Ave</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <label for="filtroEstado" class="form-label small fw-semibold">Estado</label>
+                        <select class="form-select" id="filtroEstado">
+                            <option value="">Todos</option>
+                            <option value="activo">Activos</option>
+                            <option value="inactivo">Inactivos</option>
+                        </select>
+                    </div>
+                    <div class="col-8 col-md-4 col-lg-3">
+                        <label for="ordenamiento" class="form-label small fw-semibold">Ordenar por</label>
+                        <select class="form-select" id="ordenamiento">
+                            <option value="nombre-asc">Nombre (A-Z)</option>
+                            <option value="nombre-desc">Nombre (Z-A)</option>
+                            <option value="edad-asc">Edad (menor a mayor)</option>
+                            <option value="edad-desc">Edad (mayor a menor)</option>
+                        </select>
+                    </div>
+                    <div class="col-4 col-md-2 col-lg-1 d-grid">
+                        <button type="button" class="btn btn-outline-secondary" id="btnLimpiarFiltros" title="Limpiar filtros">
+                            <i class="bi bi-x-circle"></i><span class="visually-hidden">Limpiar filtros</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0 fw-semibold"><i class="bi bi-list-ul me-2 text-success"></i>Mascotas</h2>
+            <span class="badge rounded-pill text-bg-light border" id="contadorResultados">0 resultados</span>
+        </div>
+
+        <!-- Indicador de carga (Spinner) -->
+        <div id="cargando" class="text-center py-5 d-none" role="status">
+            <div class="spinner-border text-success" style="width: 3rem; height: 3rem;"></div>
+            <p class="mt-3 text-secondary mb-0">Cargando mascotas...</p>
+        </div>
+
+        <!-- Mensaje cuando no hay resultados -->
+        <div id="sinResultados" class="sin-resultados text-center py-5 d-none">
+            <i class="bi bi-search-heart display-4 text-success"></i>
+            <p class="h5 mt-3 mb-1">No se encontraron mascotas</p>
+            <p class="text-secondary mb-0" id="sinResultadosTexto">Prueba con otros filtros o registra una nueva mascota.</p>
+        </div>
+
+        <!-- Contenedor de tarjetas generadas con JavaScript -->
+        <div id="listaMascotas" class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4"></div>
+    </section>
+</main>
+
+<footer class="footer-petcare py-3 mt-4">
+    <div class="container text-center small text-secondary">
+        <i class="bi bi-heart-pulse text-success"></i>
+        PetCare Pro · Laravel + MySQL + JavaScript · Proyecto educativo
+    </div>
+</footer>
+
+<!-- =================== PLANTILLA DE TARJETA (se clona con JS) ===================
+     Se usa <template> + textContent para NO insertar datos del usuario con innerHTML. -->
+<template id="plantillaTarjeta">
+    <div class="col">
+        <article class="card tarjeta-mascota h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <span class="avatar-mascota" data-campo="icono" aria-hidden="true"></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <h3 class="h5 card-title mb-1 text-truncate" data-campo="nombre"></h3>
+                        <span class="badge badge-tipo" data-campo="tipo"></span>
+                        <span class="badge" data-campo="estado"></span>
+                    </div>
+                </div>
+                <ul class="list-unstyled datos-mascota mb-0">
+                    <li><i class="bi bi-tag"></i><span class="etiqueta">Raza:</span> <span data-campo="raza"></span></li>
+                    <li><i class="bi bi-calendar-heart"></i><span class="etiqueta">Edad:</span> <span data-campo="edad"></span></li>
+                    <li><i class="bi bi-person"></i><span class="etiqueta">Propietario:</span> <span data-campo="propietario"></span></li>
+                </ul>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3 d-flex gap-2">
+                <button type="button" class="btn btn-outline-success btn-sm flex-fill" data-accion="editar">
+                    <i class="bi bi-pencil-square me-1"></i>Editar
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm flex-fill" data-accion="eliminar">
+                    <i class="bi bi-trash3 me-1"></i>Eliminar
+                </button>
+            </div>
+        </article>
+    </div>
+</template>
+
+<!-- ============================ MODAL: FORMULARIO ============================ -->
+<div class="modal fade" id="modalMascota" tabindex="-1" aria-labelledby="modalMascotaTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form id="formMascota" novalidate>
+                <div class="modal-header modal-header-petcare text-white">
+                    <h2 class="modal-title h5" id="modalMascotaTitulo">
+                        <i class="bi bi-plus-circle me-2"></i>Registrar mascota
+                    </h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Alerta con errores del servidor -->
+                    <div id="alertaFormulario" class="alert alert-danger d-none" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" maxlength="100" required>
+                            <div class="invalid-feedback" data-error="nombre"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="tipo" class="form-label">Tipo <span class="text-danger">*</span></label>
+                            <select class="form-select" id="tipo" name="tipo" required>
+                                <option value="">Selecciona un tipo...</option>
+                                <option value="Perro">Perro</option>
+                                <option value="Gato">Gato</option>
+                                <option value="Ave">Ave</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                            <div class="invalid-feedback" data-error="tipo"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="raza" class="form-label">Raza <span class="text-secondary small">(opcional)</span></label>
+                            <input type="text" class="form-control" id="raza" name="raza" maxlength="100">
+                            <div class="invalid-feedback" data-error="raza"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edad" class="form-label">Edad (años) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="edad" name="edad" min="0" max="50" step="1" required>
+                            <div class="invalid-feedback" data-error="edad"></div>
+                        </div>
+                        <div class="col-12">
+                            <label for="propietario" class="form-label">Propietario <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="propietario" name="propietario" maxlength="150" required>
+                            <div class="invalid-feedback" data-error="propietario"></div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="activo" name="activo" checked>
+                                <label class="form-check-label" for="activo">Mascota activa</label>
+                            </div>
+                            <div class="invalid-feedback d-block" data-error="activo"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-lg me-1"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-petcare" id="btnGuardar">
+                        <span class="spinner-border spinner-border-sm me-1 d-none" id="spinnerGuardar" aria-hidden="true"></span>
+                        <i class="bi bi-floppy me-1" id="iconoGuardar"></i>
+                        <span id="textoGuardar">Guardar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ======================= MODAL: CONFIRMAR ELIMINACIÓN ======================= -->
+<div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="modalEliminarTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h2 class="modal-title h5 text-danger" id="modalEliminarTitulo">
+                    <i class="bi bi-exclamation-octagon me-2"></i>Confirmar eliminación
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1">¿Deseas eliminar a <strong id="nombreEliminar"></strong>?</p>
+                <p class="text-secondary small mb-0">Esta acción no se puede deshacer.</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="btnConfirmarEliminar">
+                    <span class="spinner-border spinner-border-sm me-1 d-none" id="spinnerEliminar" aria-hidden="true"></span>
+                    <i class="bi bi-trash3 me-1"></i>Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================ TOASTS ============================ -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="contenedorToasts" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Bootstrap JS (incluye Popper) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+
+<!-- Lógica de la aplicación (módulo ES6: app.js importa las funciones de api.js) -->
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

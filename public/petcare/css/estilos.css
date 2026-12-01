@@ -1,0 +1,250 @@
+/* =====================================================================
+   PetCare Pro - Estilos personalizados
+   Complementan Bootstrap 5.3 con la paleta de la clínica:
+   verdes, blancos y tonos neutros.
+   ===================================================================== */
+
+/* ---------- Variables de color (CSS Custom Properties) ---------- */
+:root {
+    --pc-verde: #2e7d5b;
+    --pc-verde-oscuro: #1f5c42;
+    --pc-verde-medio: #43a374;
+    --pc-verde-claro: #e7f4ec;
+    --pc-menta: #d1ede0;
+    --pc-fondo: #f5f7f6;
+    --pc-texto: #24302b;
+    --pc-gris: #6b7a73;
+    --pc-borde: #e2e8e5;
+    --pc-sombra: 0 2px 10px rgba(31, 92, 66, 0.08);
+    --pc-sombra-hover: 0 10px 24px rgba(31, 92, 66, 0.16);
+    --pc-radio: 1rem;
+
+    /* Ajusta el color "success" de Bootstrap a nuestro verde */
+    --bs-success: var(--pc-verde);
+    --bs-success-rgb: 46, 125, 91;
+    --bs-link-color: var(--pc-verde);
+    --bs-link-hover-color: var(--pc-verde-oscuro);
+}
+
+body {
+    background-color: var(--pc-fondo);
+    color: var(--pc-texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* ---------- Navbar ---------- */
+.navbar-petcare {
+    background: linear-gradient(90deg, var(--pc-verde-oscuro), var(--pc-verde));
+}
+
+.brand-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- Encabezado ---------- */
+.encabezado {
+    background:
+        radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.16) 0, transparent 40%),
+        linear-gradient(135deg, var(--pc-verde), var(--pc-verde-medio));
+    box-shadow: var(--pc-sombra);
+}
+
+/* ---------- Botón principal ---------- */
+.btn-petcare {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--pc-verde);
+    --bs-btn-border-color: var(--pc-verde);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--pc-verde-oscuro);
+    --bs-btn-hover-border-color: var(--pc-verde-oscuro);
+    --bs-btn-active-bg: var(--pc-verde-oscuro);
+    --bs-btn-active-border-color: var(--pc-verde-oscuro);
+    --bs-btn-disabled-bg: var(--pc-verde);
+    --bs-btn-disabled-border-color: var(--pc-verde);
+}
+
+.btn-outline-success {
+    --bs-btn-color: var(--pc-verde);
+    --bs-btn-border-color: var(--pc-verde);
+    --bs-btn-hover-bg: var(--pc-verde);
+    --bs-btn-hover-border-color: var(--pc-verde);
+    --bs-btn-active-bg: var(--pc-verde-oscuro);
+}
+
+.text-success {
+    color: var(--pc-verde) !important;
+}
+
+/* ---------- Tarjetas del dashboard ---------- */
+.tarjeta-indicador {
+    border: 1px solid var(--pc-borde);
+    border-radius: var(--pc-radio);
+    box-shadow: var(--pc-sombra);
+}
+
+.indicador-icono {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.85rem;
+    font-size: 1.45rem;
+}
+
+.indicador-titulo {
+    font-size: 0.8rem;
+    color: var(--pc-gris);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.indicador-valor {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.bg-verde  { background: var(--pc-verde-claro); color: var(--pc-verde); }
+.bg-perro  { background: #fdf1e3; }
+.bg-gato   { background: #eef0fb; }
+.bg-ave    { background: #fff8d9; }
+.bg-otro   { background: #f1ede6; }
+.bg-activa { background: var(--pc-menta); color: var(--pc-verde-oscuro); }
+
+/* ---------- Filtros ---------- */
+.filtros {
+    border: 1px solid var(--pc-borde);
+    border-radius: var(--pc-radio);
+    box-shadow: var(--pc-sombra);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--pc-verde-medio);
+    box-shadow: 0 0 0 0.2rem rgba(46, 125, 91, 0.2);
+}
+
+.form-check-input:checked {
+    background-color: var(--pc-verde);
+    border-color: var(--pc-verde);
+}
+
+/* ---------- Tarjetas de mascotas ---------- */
+.tarjeta-mascota {
+    border: 1px solid var(--pc-borde);
+    border-radius: var(--pc-radio);
+    box-shadow: var(--pc-sombra);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    animation: aparecer 0.25s ease;
+}
+
+.tarjeta-mascota:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--pc-sombra-hover);
+}
+
+.tarjeta-mascota.inactiva {
+    background: #fafbfa;
+}
+
+.tarjeta-mascota.inactiva .avatar-mascota {
+    filter: grayscale(0.7);
+    opacity: 0.75;
+}
+
+.avatar-mascota {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    font-size: 1.9rem;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+.badge-tipo {
+    background: var(--pc-verde-claro);
+    color: var(--pc-verde-oscuro);
+    font-weight: 600;
+}
+
+.datos-mascota li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.2rem 0;
+    color: var(--pc-texto);
+    font-size: 0.93rem;
+    overflow-wrap: anywhere;
+}
+
+.datos-mascota i {
+    color: var(--pc-verde-medio);
+}
+
+.datos-mascota .etiqueta {
+    color: var(--pc-gris);
+}
+
+/* ---------- Estados vacíos ---------- */
+.sin-resultados {
+    background: #fff;
+    border: 2px dashed var(--pc-borde);
+    border-radius: var(--pc-radio);
+}
+
+/* ---------- Modal ---------- */
+.modal-content {
+    border: 0;
+    border-radius: var(--pc-radio);
+    overflow: hidden;
+}
+
+.modal-header-petcare {
+    background: linear-gradient(90deg, var(--pc-verde-oscuro), var(--pc-verde));
+}
+
+/* ---------- Footer ---------- */
+.footer-petcare {
+    background: #fff;
+    border-top: 1px solid var(--pc-borde);
+}
+
+/* ---------- Animación de entrada ---------- */
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tarjeta-mascota { animation: none; transition: none; }
+    .tarjeta-mascota:hover { transform: none; }
+}
+
+/* ---------- Ajustes responsivos ---------- */
+@media (max-width: 575.98px) {
+    .indicador-valor { font-size: 1.4rem; }
+    .indicador-icono { width: 2.5rem; height: 2.5rem; font-size: 1.2rem; }
+    .encabezado h1 { font-size: 1.5rem; }
+}
